@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>Karteikasten – Almanca Kelime Kartları</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback } = React;
+
+
+// ── Wortschatz: Einfach gut! B1.1 (Lektion 1–6, telc Türkçe) + B1.2 (Lektion 7–11) ──
+// Format: [lektion, artikel, deutsch, türkçe]
+const WORDS = [
+[1,"der","Abfall","atık"],[1,"der","Abflug","kalkış"],[1,"die","Absage","iptal"],[1,"","aktiv","faal"],[1,"der","Alkohol","alkol"],[1,"","angenehm","rahat"],[1,"","annulliert","iptal edilmiş"],[1,"die","Anzeigetafel","ilan panosu"],[1,"der","Aufruf","çağrı"],[1,"der","Ausgang","çıkış"],[1,"die","Ausstattung","ekipman"],[1,"der","Behälter","kap"],[1,"","betreten","girmek"],[1,"der/die","Bewohner/in","sakin"],[1,"die","Bordkarte","biniş kartı"],[1,"der/die","Camper/in","kampçı"],[1,"der","Campingplatz","kamp alanı"],[1,"der","Check-in-Schalter","check-in kontuarı"],[1,"der","Container","konteyner"],[1,"die","Dienstreise","iş seyahati"],[1,"das","Doppelbett","iki kişilik yatak"],[1,"das","Doppelzimmer (DZ)","iki kişilik oda"],[1,"","einchecken","giriş yapmak"],[1,"die","Einsteigezeit","biniş saati"],[1,"das","Einzelzimmer (EZ)","tek kişilik oda"],[1,"","erleben","deneyimlemek"],[1,"der","Flug","uçuş"],[1,"der/die","Flugbegleiter/in","uçuş görevlisi"],[1,"der","Fluggast","uçak yolcusu"],[1,"die","Fluggesellschaft","uçak şirketi"],[1,"","führen","yönetmek"],[1,"","füttern","beslemek"],[1,"das","Gate","kapı (uçuş)"],[1,"das","Gepäck","bagaj"],[1,"die","Gepäckausgabe","bagaj teslimi"],[1,"das","Gepäckband","bagaj teslim bandı"],[1,"","gestattet sein","izinli olmak"],[1,"die","Halbpension (HP)","yarım pansiyon"],[1,"das","Handgepäck","el bagajı"],[1,"","historisch","tarihi"],[1,"das","Hostel","hostel"],[1,"","hygienisch","hijyenik"],[1,"das","Inlineskaten","tek sıra tekerlekli paten"],[1,"die","Jugendherberge","gençlik yurdu"],[1,"der","Katalog","katalog"],[1,"","klettern","tırmanmak"],[1,"","komfortabel","konforlu"],[1,"die","Lage","konum"],[1,"das","Lagerfeuer","kamp ateşi"],[1,"","landen","inmek (uçak)"],[1,"der","Lärm","gürültü"],[1,"die","Lautsprecherdurchsage","hoparlör anonsu"],[1,"","lebhaft","canlı"],[1,"die","Leine","tasma"],[1,"der","Leuchtturm","fener kulesi"],[1,"der","Meerblick","deniz manzarası"],[1,"","mitten","ortasında"],[1,"der","Nebel","sis"],[1,"","neblig","puslu"],[1,"das","Paradies","cennet"],[1,"der/die","Passagier/in","yolcu"],[1,"die","Passkontrolle","pasaport kontrolü"],[1,"der","Pilotenstreik","pilot grevi"],[1,"der","Pool","havuz"],[1,"","rechtzeitig","zamanında"],[1,"das","Reisebüro","seyahat acentesi"],[1,"der","Reiseplan","yolculuk planı"],[1,"die","Reiseplanung","yolculuk planlama"],[1,"","reiten","at binmek"],[1,"die","Ruhezeit","dinlenme zamanı"],[1,"","sauber","temiz"],[1,"die","Sauberkeit","temizlik"],[1,"der","Schalter","gişe"],[1,"die","Schlange","kuyruk"],[1,"der","Sonnenschirm","şemsiye"],[1,"die","Sonnenterrasse","güneşlenme terası"],[1,"der","Sonnenuntergang","gün batımı"],[1,"der","Stern","yıldız"],[1,"","stören","rahatsız etmek"],[1,"das","Streichholz","kibrit"],[1,"","streiken","grev yapmak"],[1,"die","Taschenlampe","el feneri"],[1,"das","Taschenmesser","çakı"],[1,"","traumhaft","rüya gibi"],[1,"","übernachten","gecelemek"],[1,"die","Übernachtung","geceleme"],[1,"die","Übernachtung mit Frühstück (ÜF)","kahvaltı dahil geceleme"],[1,"die","Umgebung","çevre"],[1,"","umgehend","derhal"],[1,"","verärgert","öfkeli"],[1,"","verreisen","seyahate çıkmak"],[1,"","verschieben","ertelemek"],[1,"der","Wanderer","yürüyüşçü"],[1,"die","Wandertour","yürüyüş turu"],[1,"der","Waschraum","çamaşırhane"],[1,"der","Wohnwagen","karavan"],[1,"das","Zelt","çadır"],[1,"der","Zoll","gümrük"],[1,"der","Zuschlag","ek ücret"],
+[2,"","absprechen","kararlaştırmak"],[2,"der","Abstellplatz","park alanı"],[2,"","akzeptieren","kabul etmek"],[2,"","anstreichen","boyamak"],[2,"der","Ärger","öfke"],[2,"","ärgerlich","can sıkıcı"],[2,"die","Aufregung","telaş"],[2,"die","Ausnahme","istisna"],[2,"das","Balkongeländer","balkon korkuluğu"],[2,"","befestigen","sabitlemek"],[2,"","behalten","tutmak, saklamak"],[2,"","beleidigen","hakaret etmek"],[2,"die","Beleidigung","hakaret"],[2,"","berechtigt","yetkili, haklı"],[2,"","beschimpfen","sövmek"],[2,"die","Beschimpfung","sövgü"],[2,"","beschweren (sich)","şikayet etmek"],[2,"der","Blumentopf","saksı"],[2,"","bohren","delmek"],[2,"","deswegen","o nedenle"],[2,"","dumm","aptal"],[2,"","eilig","acele"],[2,"","einhalten","uymak (kurala)"],[2,"","einlegen","yerleştirmek"],[2,"","einstellen","ayarlamak"],[2,"","enden","sonlanmak"],[2,"die","Entscheidung","karar"],[2,"","entspannend","rahatlatıcı"],[2,"","entsprechen","uygun olmak"],[2,"","erhöhen","yükseltmek"],[2,"","erleichtern","kolaylaştırmak"],[2,"","erwähnen","değinmek"],[2,"","eskalieren","tırmanmak (gerilim)"],[2,"","exotisch","egzotik"],[2,"","fair","dürüst, adil"],[2,"","festkleben","yapıştırmak"],[2,"die","Freude","neşe"],[2,"die","Frist","süre, vade"],[2,"","fristgerecht","süresi içinde"],[2,"","fristlos","derhal, süresiz"],[2,"der","Gemeinschaftsraum","ortak kullanım alanı"],[2,"","gesetzlich","yasal"],[2,"","hämmern","çekiçlemek"],[2,"","heizen","ısıtmak"],[2,"die","Instandhaltung","bakım ve koruma"],[2,"","klug","zeki"],[2,"der","Konflikt","anlaşmazlık"],[2,"die","Kündigung","fesih, ihbar"],[2,"","lüften","havalandırmak"],[2,"","massiv","masif, yoğun"],[2,"","meckern","mızmızlanmak"],[2,"das","Meerschweinchen","kobay (gine domuzu)"],[2,"die","Mieterhöhung","kira zammı"],[2,"der","Mietspiegel","kira endeksi"],[2,"der","Mietvertrag","kira sözleşmesi"],[2,"die","Modernisierung","modernizasyon"],[2,"","nachsehen","kontrol etmek"],[2,"","neugierig","meraklı"],[2,"","obwohl","rağmen"],[2,"","offenbar","açıkça, belli ki"],[2,"","protestieren","itiraz etmek"],[2,"der/die","Richter/in","yargıç"],[2,"die","Rücksicht","düşüncelilik, saygı"],[2,"","sammeln","toplamak"],[2,"","sauer","ekşi; kızgın"],[2,"der","Schaden","hasar"],[2,"","schmutzig","kirli"],[2,"","selbstverständlich","tabii ki"],[2,"","sinnlos","anlamsız"],[2,"","sinnvoll","makul, anlamlı"],[2,"","sortieren","sınıflandırmak"],[2,"","stinken","kokmak (kötü)"],[2,"","streiten","kavga etmek"],[2,"","total","tamamen"],[2,"","treu","sadık"],[2,"","überlegen","düşünmek"],[2,"","üblich","alışılagelmiş"],[2,"","unglaublich","inanılmaz"],[2,"das","Unrecht","haksızlık"],[2,"das","Urteil","hüküm, karar"],[2,"","vergleichbar","karşılaştırılabilir"],[2,"","verpflichten","yükümlü kılmak"],[2,"das","Verständnis","anlayış"],[2,"der","Verstoß","ihlal"],[2,"","verstoßen","ihlal etmek"],[2,"","völlig","tamamen"],[2,"","vorher","daha önce"],[2,"","wegräumen","toplayıp kaldırmak"],[2,"der","Widerspruch","itiraz, çelişki"],[2,"","wütend","kızgın"],[2,"der","Zeitraum","süre, dönem"],[2,"","ziemlich","oldukça"],[2,"die","Zimmerlautstärke","oda ses seviyesi"],[2,"","zugeben","itiraf etmek"],[2,"","zurücklassen","geride bırakmak"],[2,"das","Zusammenleben","birlikte yaşam"],[2,"","zustimmen","onaylamak"],[2,"der","Zutritt","giriş"],
+[3,"das","Abgas","egzoz gazı"],[3,"das","Abwasser","atık su"],[3,"das","Altöl","atık yağ"],[3,"das","Altpapier","atık kağıt"],[3,"das","Aluminium","alüminyum"],[3,"","andauernd","sürekli"],[3,"","ankündigen","bildirmek, duyurmak"],[3,"","anstatt","yerine"],[3,"die","Begleitperson","refakatçi"],[3,"","belasten","yüklemek, zorlamak"],[3,"die","Belastung","yük"],[3,"","beobachten","gözlemlemek"],[3,"der","Beutel","kese, torba"],[3,"","biologisch","biyolojik"],[3,"die","Chemikalie","kimyasal"],[3,"der","Deckel","kapak"],[3,"","doof","bön, aptal"],[3,"der","Eierkarton","yumurta viyolü"],[3,"die","Eierschale","yumurta kabuğu"],[3,"","einfallen","aklına gelmek"],[3,"das","Elektroauto","elektrikli otomobil"],[3,"das","Energiesparhaus","enerji tasarruflu ev"],[3,"die","Energiesparlampe","enerji tasarruflu lamba"],[3,"das","Erdbeben","deprem"],[3,"die","Erde","toprak, dünya"],[3,"die","Erderwärmung","küresel ısınma"],[3,"die","Erlaubnis","izin"],[3,"der/die","Förster/in","ormancı"],[3,"der","Gegenstand","cisim, nesne"],[3,"der","Gegenvorschlag","karşı öneri"],[3,"","giftig","zehirli"],[3,"der","Haushalt","hane halkı"],[3,"das","Hochwasser","su baskını"],[3,"der/die","Hörer/in","dinleyici"],[3,"der","Kaffeefilter","kahve filtresi"],[3,"das","Klima","iklim"],[3,"der","Klimawandel","iklim değişikliği"],[3,"die","Konservendose","konserve kutusu"],[3,"der","Kunststoff","plastik (madde)"],[3,"die","Luft","hava"],[3,"die","Matratze","şilte"],[3,"das","Metall","metal"],[3,"der","Milchkarton","süt kartonu"],[3,"die","Mülltonne","çöp bidonu"],[3,"die","Mülltrennung","çöp ayrıştırma"],[3,"die","Naturkatastrophe","doğal afet"],[3,"das","Naturprodukt","doğal ürün"],[3,"die","Obstschale","meyve kabuğu"],[3,"der","Papiermüll","kağıt atığı"],[3,"die","Pappe","karton"],[3,"das","Picknick","piknik"],[3,"der","Planet","gezegen"],[3,"das","Plastik","plastik"],[3,"","recyceln","geri dönüştürmek"],[3,"der","Sack","torba, çuval"],[3,"die","Sammelstelle","toplama noktası"],[3,"","schädigen","zarar vermek"],[3,"","schädlich","zararlı"],[3,"der","Schadstoff","zararlı madde"],[3,"","schützen","korumak"],[3,"die","Solarenergie","güneş enerjisi"],[3,"der","Sondermüll","tehlikeli atık"],[3,"der","Sonnenschein","güneş ışığı"],[3,"die","Sorge","kaygı"],[3,"","sparsam","tutumlu"],[3,"der","Sperrmüll","hacimli atık"],[3,"","stattfinden","gerçekleşmek"],[3,"der","Tierschutz","hayvan koruma"],[3,"das","Trinkwasser","içme suyu"],[3,"","trüb","bulanık"],[3,"der","Tsunami","tsunami"],[3,"der","Turm","kule"],[3,"","umdrehen","çevirmek"],[3,"","umgehen","başa çıkmak; dolaşmak"],[3,"","umweltfreundlich","çevre dostu"],[3,"der","Umweltschutz","çevre koruma"],[3,"die","Umweltverschmutzung","çevre kirliliği"],[3,"das","Unwetter","şiddetli fırtına"],[3,"","verändern","değiştirmek"],[3,"","verlaufen","sürmek, seyretmek"],[3,"","verschmutzen","kirletmek"],[3,"","verschwenden","israf etmek"],[3,"die","Verschwendung","israf"],[3,"","versprechen","söz vermek"],[3,"","verwerten","değerlendirmek"],[3,"","voraussichtlich","tahmini"],[3,"","vorhersagen","tahmin etmek"],[3,"","wahrscheinlich","muhtemelen"],[3,"","wegschmeißen (ugs.)","çöpe atmak"],[3,"","wegwerfen","atmak"],[3,"der","Wertstoff","değerli malzeme"],[3,"der","Wind","rüzgar"],[3,"die","Windel","bebek bezi"],[3,"der","Wirbelsturm","kasırga"],[3,"die","Wolke","bulut"],[3,"","zerstören","yok etmek"],[3,"die","Zerstörung","yıkım"],[3,"die","Zigarettenkippe","sigara izmariti"],[3,"","zurückfahren","geri dönmek (araçla)"],
+[4,"die","AGB (Allgemeine Geschäftsbedingungen)","genel işlem şartları"],[4,"","anfassen","dokunmak"],[4,"die","Anprobe","prova"],[4,"","anprobieren","denemek (giysi)"],[4,"die","Art","tür"],[4,"die","Artikelnummer","ürün numarası"],[4,"die","Atmung","solunum"],[4,"","atmungsaktiv","nefes alan (kumaş)"],[4,"","aufmerksam","dikkatli"],[4,"der","Auftrag","sipariş"],[4,"die","Auftragsnummer","sipariş numarası"],[4,"","ausliefern","teslim etmek"],[4,"die","Auswahl","seçki, seçenek"],[4,"der","Bankeinzug","banka tahsilatı"],[4,"","bereits","zaten, çoktan"],[4,"","beschädigt","hasarlı"],[4,"die","Bestellhotline","sipariş hattı"],[4,"der","Betrag","tutar"],[4,"der","Bezahlvorgang","ödeme süreci"],[4,"das","Callcenter","çağrı merkezi"],[4,"der","Datenschutz","veri koruma"],[4,"","dicht","sık; sızdırmaz"],[4,"","durchlässig","geçirgen"],[4,"","ebenso","aynen"],[4,"","eher","daha çok, tercihen"],[4,"das","Eigentum","mülk"],[4,"die","Ergänzung","tamamlama, ek"],[4,"","erhältlich","mevcut, bulunabilir"],[4,"","eventuell","muhtemelen, gerekirse"],[4,"","falls","eğer"],[4,"der","Gutschein","kupon, hediye çeki"],[4,"","herstellen","üretmek"],[4,"die","Herstellung","üretim"],[4,"das","Impressum","künye"],[4,"","innerhalb","içinde, zarfında"],[4,"","irgendwie","bir şekilde"],[4,"der","Kauf","alım"],[4,"die","Kaufbestätigung","alım teyidi"],[4,"der/die","Käufer/in","alıcı"],[4,"der","Kaufvertrag","alım sözleşmesi"],[4,"die","Kosmetik","kozmetik"],[4,"die","Kundenbefragung","müşteri anketi"],[4,"","kundenfreundlich","müşteri dostu"],[4,"das","Lager","depo"],[4,"","lieferbar","teslim edilebilir"],[4,"die","Lieferbedingung","teslimat koşulu"],[4,"die","Lieferung","teslimat"],[4,"","luftdurchlässig","hava geçiren"],[4,"die","Mehrkosten (Pl.)","ilave giderler"],[4,"die","Nachnahme","kapıda ödeme"],[4,"der","Nachteil","dezavantaj"],[4,"der","Onlineeinkauf","çevrimiçi satın alma"],[4,"der","Onlineshop","çevrimiçi mağaza"],[4,"das","Onlineshopping","çevrimiçi alışveriş"],[4,"das","Paket","paket"],[4,"der","Paketbote","paket kuryesi"],[4,"der","Paketdienst","kargo servisi"],[4,"das","Porto","posta ücreti"],[4,"","portofrei","gönderim ücretsiz"],[4,"die","Portokosten (Pl.)","gönderi giderleri"],[4,"","produzieren","üretmek"],[4,"die","Qualität","kalite"],[4,"die","Reklamation","şikayet, iade talebi"],[4,"die","Retoure","iade"],[4,"der","Retourenschein","iade makbuzu"],[4,"die","Rücksendung","geri gönderim"],[4,"das","Shopping","alışveriş"],[4,"","unverbindlich","bağlayıcı olmayan"],[4,"der/die","Verbraucher/in","tüketici"],[4,"","verpacken","paketlemek"],[4,"der","Versand","sevkiyat, kargo"],[4,"die","Versandkosten (Pl.)","kargo ücreti"],[4,"","versandkostenfrei","kargo ücretsiz"],[4,"die","Versandkostenpauschale","sabit kargo ücreti"],[4,"","versenden","göndermek"],[4,"die","Ware","mal, ürün"],[4,"der","Warenkorb","alışveriş sepeti"],[4,"","wasserdicht","su geçirmez"],[4,"der","Werktag","iş günü"],[4,"","wetterfest","hava koşullarına dayanıklı"],[4,"","widerrufen","cayma, geri almak"],[4,"das","Widerrufsrecht","cayma hakkı"],[4,"die","Zahlung","ödeme"],[4,"","zurückschicken","geri göndermek"],[4,"","zurücksenden","geri göndermek"],[4,"","zurücktreten","cayma, çekilmek"],[4,"","zustellen","teslim etmek"],
+[5,"das","Alter","yaş"],[5,"","anschauen","bakmak, izlemek"],[5,"der","Anstoß","başlama vuruşu"],[5,"","anstrengend","yorucu"],[5,"das","Autorennen","otomobil yarışı"],[5,"","befragen","sormak, anket yapmak"],[5,"","begeistern","coşturmak"],[5,"","beliebt","sevilen, popüler"],[5,"der","Biergarten","bira bahçesi"],[5,"das","Boxen","boks"],[5,"die","Chips (Pl.)","cips"],[5,"","demnächst","yakında"],[5,"die","Detektivgeschichte","dedektif öyküsü"],[5,"das","Diagramm","diyagram"],[5,"die","Diskussion","tartışma"],[5,"die","Dokumentation (Doku)","belgesel"],[5,"","doppelt","çift, iki kat"],[5,"","dramatisch","dramatik"],[5,"der","Durchschnitt","ortalama"],[5,"die","DVD","DVD"],[5,"","ehrlich","dürüst"],[5,"","einschlafen","uyuyakalmak"],[5,"","einsetzen","kullanmak; başlamak"],[5,"das","Eishockey","buz hokeyi"],[5,"der","Eiskunstlauf","artistik patinaj"],[5,"das","Ereignis","olay"],[5,"","erfolgreich","başarılı"],[5,"das","Ergebnis","sonuç"],[5,"der/die","Experte/Expertin","uzman"],[5,"der","Fan","taraftar"],[5,"der","Fußballclub","futbol kulübü"],[5,"die","Gewohnheit","alışkanlık"],[5,"das","Golf","golf"],[5,"der","Handball","hentbol"],[5,"das","Herz","kalp, yürek"],[5,"der","Horrorfilm","korku filmi"],[5,"der/die","Kandidat/in","aday"],[5,"der/die","Kommissar/in","komiser"],[5,"der/die","Kommentator/in","yorumcu"],[5,"die","Komödie","komedi"],[5,"der","Krimi","polisiye"],[5,"","kuscheln","sokulmak, sarılmak"],[5,"die","Langeweile","can sıkıntısı"],[5,"die","Leichtathletik","atletizm"],[5,"die","Lieblingsbeschäftigung","en sevilen uğraş"],[5,"das","Magazin","dergi"],[5,"die","Mannschaft","takım"],[5,"die","Mehrheit","çoğunluk"],[5,"die","Minderheit","azınlık"],[5,"","mitreden","söze katılmak"],[5,"das","Mittelfeld","orta saha"],[5,"die","Moderation","sunuculuk"],[5,"der","Mord","cinayet"],[5,"","motiviert","motive"],[5,"","naschen","atıştırmak"],[5,"die","Niederlage","yenilgi"],[5,"","objektiv","tarafsız"],[5,"die","Quizshow","bilgi yarışması"],[5,"das","Radrennen","bisiklet yarışı"],[5,"die","Rangliste","sıralama, klasman"],[5,"das","Rätsel","bilmece"],[5,"die","Reportage","röportaj"],[5,"der/die","Reporter/in","muhabir"],[5,"","retten","kurtarmak"],[5,"","romantisch","romantik"],[5,"die","Runde","tur, raunt"],[5,"","schalten","kanala geçmek, açmak"],[5,"der","Schiedsrichter","hakem"],[5,"","schießen","şut atmak"],[5,"die","Seifenoper","pembe dizi"],[5,"die","Sendung","yayın, program"],[5,"die","Serie","dizi"],[5,"","siegen","kazanmak"],[5,"der/die","Sieger/in","galip"],[5,"der","Skisport","kayak sporu"],[5,"die","Soap","melodram"],[5,"","spannend","heyecan verici"],[5,"der/die","Spieler/in","oyuncu"],[5,"der","Spielfilm","sinema filmi"],[5,"das","Stadion","stadyum"],[5,"die","Statistik","istatistik"],[5,"der","Tagesablauf","günlük rutin"],[5,"die","Talkshow","talk show"],[5,"das","Tor","gol; kapı"],[5,"der/die","Torwart/in","kaleci"],[5,"der/die","Tote","ölü"],[5,"die","Übertragung","yayın, naklen yayın"],[5,"","unentschieden","berabere"],[5,"","ungesund","sağlıksız"],[5,"die","Unterhaltung","eğlence"],[5,"der/die","Verlierer/in","mağlup"],[5,"die","Weltmeisterschaft (WM)","dünya şampiyonası"],[5,"","weshalb","neden, niçin"],[5,"","zappen","zaplamak"],[5,"der","Zeichentrickfilm","çizgi film"],[5,"die","Zeitverschwendung","zaman kaybı"],[5,"der/die","Zuschauer/in","seyirci"],
+[6,"der/die","Alliierte","müttefik"],[6,"die","Amtssprache","resmi dil"],[6,"","anfangs","başlangıçta"],[6,"","anheben","kaldırmak, yükseltmek"],[6,"die","Arbeitskraft","iş gücü"],[6,"die","Arbeitslosigkeit","işsizlik"],[6,"der/die","Astronaut/in","astronot"],[6,"das","Asyl","sığınma, iltica"],[6,"","aufschreiben","not etmek"],[6,"","aufteilen","paylaştırmak, bölmek"],[6,"der","Auswanderer","göçmen (dışa göç eden)"],[6,"die","Auswanderung","dış göç"],[6,"die","Besatzungszone","işgal bölgesi"],[6,"","besiegen","alt etmek, yenmek"],[6,"der/die","Bundeskanzler/in","federal şansölye"],[6,"die","Bundesrepublik (BRD)","Federal Almanya Cumhuriyeti"],[6,"der/die","Bürger/in","vatandaş"],[6,"der","Bürgerkrieg","iç savaş"],[6,"die","Demokratie","demokrasi"],[6,"","demokratisch","demokratik"],[6,"die","Demonstration","gösteri"],[6,"die","Deutsche Demokratische Republik (DDR)","Demokratik Alman Cumhuriyeti"],[6,"","ehemalig","eski, önceki"],[6,"","einführen","yürürlüğe koymak"],[6,"","einsperren","hapsetmek"],[6,"die","Einwanderung","iç göç (ülkeye göç)"],[6,"","emotional","duygusal"],[6,"","entwickeln","geliştirmek"],[6,"","erinnern (sich)","hatırlamak"],[6,"die","Erinnerung","hatıra, anı"],[6,"","ernähren","beslemek"],[6,"die","Europäische Union (EU)","Avrupa Birliği (AB)"],[6,"die","Euroeinführung","euronun yürürlüğe girmesi"],[6,"der","Flüchtling","mülteci"],[6,"","fördern","teşvik etmek"],[6,"die","Fremdsprache","yabancı dil"],[6,"","friedlich","barışçıl"],[6,"der/die","Gastarbeiter/in","misafir işçi"],[6,"das","Gefühl","duygu"],[6,"der/die","Gegner/in","rakip, karşıt"],[6,"das","Gehalt","maaş"],[6,"das","Gewürz","baharat"],[6,"die","Grenze","sınır"],[6,"","gründen","kurmak"],[6,"","hart","sert"],[6,"die","Hauptstadt","başkent"],[6,"die","Heimat","vatan, memleket"],[6,"die","Industrie","sanayi"],[6,"","irgendwann","bir zaman, bir gün"],[6,"","jahrelang","yıllarca"],[6,"das","Jahrhundert","yüzyıl"],[6,"das","Jahrzehnt","on yıl"],[6,"der/die","Jude/Jüdin","Yahudi"],[6,"","kaum","pek az, neredeyse hiç"],[6,"die","Kindheit","çocukluk"],[6,"der","Krieg","savaş"],[6,"das","Kriegsende","savaş sonu"],[6,"die","Krippe","kreş"],[6,"der/die","Kritiker/in","eleştirmen"],[6,"die","Mauer","duvar"],[6,"der","Mauerbau","duvar inşası"],[6,"der","Mauerfall","duvarın yıkılışı"],[6,"die","Medizin","tıp"],[6,"","merken","fark etmek"],[6,"die","Migration","göç"],[6,"","miteinander","birlikte"],[6,"","miterleben","tanık olmak"],[6,"","musikalisch","müziğe yatkın"],[6,"die","Muttersprache","anadil"],[6,"die","Nachkriegszeit","savaş sonrası dönem"],[6,"der","Nationalsozialismus","Nasyonal Sosyalizm"],[6,"die","NATO","NATO"],[6,"die","Notunterkunft","acil barınak"],[6,"die","Öffnung","açılış, açılma"],[6,"die","Phase","aşama"],[6,"","politisch","politik"],[6,"der","Protest","protesto"],[6,"die","Regierung","hükümet"],[6,"die","Republik","cumhuriyet"],[6,"der/die","Russlanddeutsche","Rusya Almanları"],[6,"der","Staat","devlet"],[6,"die","Staatsgründung","devletin kuruluşu"],[6,"das","Stipendium","burs"],[6,"","tatsächlich","gerçekten"],[6,"die","Teilung","bölünme"],[6,"","verdrängen","bastırmak, def etmek"],[6,"","vereinigen","birleştirmek"],[6,"","verfolgen","takip etmek; zulmetmek"],[6,"","verhaften","tutuklamak"],[6,"","verlängern","uzatmak"],[6,"","verlassen","terk etmek"],[6,"","vermischen","karıştırmak"],[6,"das","Visum","vize"],[6,"das","Weltall","uzay"],[6,"","wiedervereinigen","yeniden birleştirmek"],[6,"die","Wiedervereinigung","yeniden birleşme"],[6,"","zerschlagen","parçalamak"],[6,"","zurückkehren","geri dönmek"],
+[7,"","abschicken","göndermek"],[7,"die","Abwicklung","işlemin yürütülmesi"],[7,"","amtlich","resmi"],[7,"","anerkennen","tanımak (denklik)"],[7,"die","Anerkennung","tanınma, denklik"],[7,"der","Anfang","başlangıç"],[7,"","ansteckend","bulaşıcı"],[7,"","ausstellen","düzenlemek (belge)"],[7,"die","Bearbeitung","işleme, işlem"],[7,"","beglaubigen","tasdik etmek"],[7,"die","Beglaubigung","tasdik"],[7,"der/die","Bekannte","tanıdık"],[7,"","benötigen","ihtiyaç duymak"],[7,"","berufen","atamak"],[7,"","bescheinigen","belgelemek"],[7,"","dran sein","sırası gelmek"],[7,"","einreichen","sunmak, ibraz etmek"],[7,"","enttäuschen","hayal kırıklığına uğratmak"],[7,"die","Enttäuschung","hayal kırıklığı"],[7,"der","Erhalt","teslim alma"],[7,"die","Erklärung","açıklama"],[7,"","erkundigen (sich)","bilgi almak, sormak"],[7,"die","Fähigkeit","yetenek"],[7,"die","Fantasie","hayal gücü"],[7,"die","Formalität","formalite"],[7,"","förmlich","resmi"],[7,"die","Fotokopie","fotokopi"],[7,"der","Frieden","barış"],[7,"das","Führungszeugnis","sabıka kaydı belgesi"],[7,"","garantieren","garanti etmek"],[7,"der","Gedanke","düşünce"],[7,"die","Geduld","sabır"],[7,"","geduldig","sabırlı"],[7,"die","Gemeinsamkeit","ortak nokta"],[7,"der","Geruch","koku"],[7,"das","Gesundheitszeugnis","sağlık raporu"],[7,"","gewährleisten","sağlamak, güvence vermek"],[7,"","häufig","sık sık"],[7,"das","Heimweh","vatan özlemi"],[7,"","herkommen","gelmek, nereli olmak"],[7,"das","Herkunftsland","köken ülke"],[7,"","hierher","buraya"],[7,"","hilfsbereit","yardımsever"],[7,"","inzwischen","bu arada"],[7,"die","Kopie","kopya"],[7,"die","Mentalität","zihniyet"],[7,"","nachdenklich","düşünceli"],[7,"der/die","Pflegehelfer/in","bakım yardımcısı"],[7,"die","Pflegekraft","bakım elemanı"],[7,"die","Reihe","sıra"],[7,"der/die","Sachbearbeiter/in","dosya sorumlusu, memur"],[7,"der","Sprachnachweis","dil belgesi"],[7,"","übereinstimmen","örtüşmek"],[7,"","überglücklich","çok mutlu"],[7,"","übersetzen","çevirmek"],[7,"die","Übersetzung","çeviri"],[7,"das","Übersetzungsbüro","çeviri bürosu"],[7,"","ungeduldig","sabırsız"],[7,"","vermissen","özlemek"],[7,"","verurteilen","kınamak, mahkum etmek"],[7,"","wahr","doğru, gerçek"],[7,"","weitergehen","devam etmek"],[7,"","wohlfühlen (sich)","kendini iyi hissetmek"],[7,"das","Ziel","hedef"],[7,"","zügig","hızlı, seri"],[7,"","zusammenstellen","derlemek"],
+[8,"","abhängig","bağımlı"],[8,"","absolvieren","tamamlamak (eğitim)"],[8,"der/die","Abteilungsleiter/in","bölüm müdürü"],[8,"","abwechslungsreich","çeşitlilik dolu"],[8,"der/die","Altenpfleger/in","yaşlı bakıcısı"],[8,"die","Anlage","tesis; ek"],[8,"die","Annahme","kabul"],[8,"","anrechnen","hesaba katmak, saymak"],[8,"die","Anstellung","işe alınma"],[8,"die","Arbeitsstelle","iş, pozisyon"],[8,"die","Arbeitsweise","çalışma şekli"],[8,"die","Arbeitszeit","çalışma saati"],[8,"die","Assistenz","asistanlık"],[8,"die","Aufteilung","paylaştırma"],[8,"der","Auszug","özet, alıntı"],[8,"der","Bachelor","lisans derecesi"],[8,"","beherrschen","hakim olmak"],[8,"","beilegen","eklemek (belge)"],[8,"die","Berufsbezeichnung","meslek unvanı"],[8,"die","Berufserfahrung","iş deneyimi"],[8,"das","Berufsleben","iş hayatı"],[8,"die","Betriebswirtschaft","işletme"],[8,"","beurteilen","değerlendirmek"],[8,"das","Bewerbungsschreiben","başvuru mektubu"],[8,"der/die","Bilanzbuchhalter/in","muhasebeci"],[8,"","bisher","şimdiye kadar"],[8,"das","Briefpapier","mektup kağıdı"],[8,"das","Büromaterial","ofis malzemesi"],[8,"die","Bürozeit","ofis saatleri"],[8,"das","Catering","catering, ikram"],[8,"","daneben","bunun yanında"],[8,"","eigenverantwortlich","kendi sorumluluğunda"],[8,"","eingehen","gelmek (posta), girmek"],[8,"","einschreiben","kaydolmak"],[8,"das","Eintrittsdatum","işe giriş tarihi"],[8,"der","Empfang","resepsiyon; karşılama"],[8,"","empfangen","karşılamak, almak"],[8,"","englischsprachig","İngilizce (dilinde)"],[8,"","entnehmen","çıkarmak, anlamak"],[8,"die","Erstellung","oluşturma"],[8,"","färben","boyamak (saç)"],[8,"das","Fax","faks"],[8,"die","Festanstellung","kadrolu iş"],[8,"","festlegen","belirlemek"],[8,"","finanziell","mali"],[8,"das","Finanzwesen","finans"],[8,"der","Firmensitz","şirket merkezi"],[8,"","fließend","akıcı"],[8,"der","Föhn","saç kurutma makinesi"],[8,"","fordern","talep etmek"],[8,"die","Formulierung","ifade, formülasyon"],[8,"die","Fortbildung","meslek içi eğitim"],[8,"die","Frisur","saç modeli"],[8,"die","Gehaltsvorstellung","maaş beklentisi"],[8,"der/die","Geschäftsführer/in","genel müdür"],[8,"die","Geschäftsführung","yönetim"],[8,"","gleichzeitig","aynı anda"],[8,"die","Handlung","eylem"],[8,"die","Herausforderung","zorluk, meydan okuma"],[8,"","individuell","bireysel"],[8,"","insofern","bu bakımdan"],[8,"","intern","dahili"],[8,"die","Jobbezeichnung","iş unvanı"],[8,"der","Kamm","tarak"],[8,"die","Kommunikationsstärke","güçlü iletişim becerisi"],[8,"","kommunikativ","iletişime açık"],[8,"der","Konferenzraum","konferans salonu"],[8,"die","Kontaktdaten (Pl.)","iletişim bilgileri"],[8,"","kümmern (sich)","ilgilenmek"],[8,"","leistungsgerecht","performansa dayalı"],[8,"","leiten","yönetmek"],[8,"der/die","Manager/in","yönetici"],[8,"der","Maschinenbau","makine mühendisliği"],[8,"","meistern","üstesinden gelmek"],[8,"der/die","Millionär/in","milyoner"],[8,"","mittelständisch","orta ölçekli"],[8,"","nachdem","-dikten sonra"],[8,"das","Niveau","seviye"],[8,"das","Original","orijinal"],[8,"der","PC","bilgisayar"],[8,"der","Posteingang","gelen kutusu"],[8,"die","Probezeit","deneme süresi"],[8,"die","Qualifikation","nitelik"],[8,"","regeln","düzenlemek"],[8,"der/die","Sales Manager/in","satış müdürü"],[8,"","schneiden","kesmek"],[8,"das","Schreiben","yazı, mektup"],[8,"","seitdem","o zamandan beri"],[8,"der/die","Selbstständige","serbest çalışan"],[8,"","senden","göndermek; yayınlamak"],[8,"das","Seniorenheim","huzurevi"],[8,"","soweit","şu ana kadar"],[8,"die","Speise","yemek"],[8,"","spezialisieren (sich)","uzmanlaşmak"],[8,"die","Stellenanzeige","iş ilanı"],[8,"der","Steuerberater","vergi danışmanı"],[8,"das","Steuerberatungsbüro","vergi danışmanlık bürosu"],[8,"die","Teamfähigkeit","takım çalışmasına yatkınlık"],[8,"die","Telekommunikation","telekomünikasyon"],[8,"der","Terminkalender","randevu takvimi"],[8,"","traditionsreich","köklü"],[8,"die","Überstunde","fazla mesai"],[8,"der","Umgang","muamele, kullanım"],[8,"die","Umschulung","meslek değiştirme eğitimi"],[8,"","unbefristet","süresiz"],[8,"das","Unternehmen","şirket"],[8,"der","Urlaubstag","izin günü"],[8,"","verabreden (sich)","randevulaşmak"],[8,"die","Vergütung","ücret"],[8,"die","Verstärkung","takviye"],[8,"","weiterhelfen","yardımcı olmak"],[8,"die","Weiterleitung","yönlendirme"],[8,"das","Werkzeug","alet"],[8,"","zaubern","sihir yapmak"],[8,"","zeitlich","zamansal"],[8,"der","Zeitpunkt","zaman, an"],[8,"","zusätzlich","ek olarak"],[8,"die","Zusatzqualifikation","ek nitelik"],[8,"die","Zuverlässigkeit","güvenilirlik"],
+[9,"","abdrehen","kapatmak (vana)"],[9,"","abheften","dosyalamak"],[9,"","allerdings","ancak"],[9,"","anmachen","açmak"],[9,"","ansehen","bakmak"],[9,"","aufdrehen","açmak (musluk)"],[9,"","aufmachen","açmak"],[9,"","ausschalten","kapatmak"],[9,"","ausschlafen","uykusunu almak"],[9,"das","Besprechungszimmer","toplantı odası"],[9,"der","Büroalltag","ofis günlük hayatı"],[9,"der/die","Büroassistent/in","ofis asistanı"],[9,"der","Büroraum","ofis alanı"],[9,"die","Dienstleistung","hizmet"],[9,"","drinnen","içeride"],[9,"","einschalten","açmak (cihaz)"],[9,"die","Energiekosten (Pl.)","enerji giderleri"],[9,"die","Energieverschwendung","enerji israfı"],[9,"der/die","Handwerker/in","usta, zanaatkar"],[9,"die","Heizkosten (Pl.)","ısınma giderleri"],[9,"","indem","-erek, -arak"],[9,"","kippen","aralamak (pencere)"],[9,"der/die","König/in","kral/kraliçe"],[9,"der","Kopierer","fotokopi makinesi"],[9,"","langfristig","uzun vadeli"],[9,"","mehrmals","birçok kez"],[9,"die","Million","milyon"],[9,"","mitdenken","birlikte düşünmek"],[9,"","offen","açık"],[9,"die","Privatnummer","özel numara"],[9,"","rasieren","tıraş etmek"],[9,"die","Reinigungsfirma","temizlik şirketi"],[9,"der","Reinigungsvertrag","temizlik sözleşmesi"],[9,"","senken","düşürmek"],[9,"","stinksauer (ugs.)","çok öfkeli"],[9,"der","Strom","elektrik"],[9,"der","Stromanbieter","elektrik sağlayıcısı"],[9,"die","Stromkosten (Pl.)","elektrik giderleri"],[9,"","tropfen","damlamak"],[9,"","übergeben (sich)","kusmak"],[9,"","unnötig","gereksiz"],[9,"der","Verbrauch","tüketim"],[9,"","verschwenden","israf etmek"],[9,"das","Vertragsende","sözleşme bitişi"],[9,"die","Vertragsnummer","sözleşme numarası"],[9,"die","Wärme","sıcaklık"],[9,"der","Wasserhahn","musluk"],[9,"die","Weise","tarz, şekil"],[9,"","zudrehen","kapatmak (musluk)"],[9,"","zumachen","kapatmak"],[9,"die","Zusammenarbeit","iş birliği"],[9,"","zusammenarbeiten","birlikte çalışmak"],
+[10,"","abnehmen","kilo vermek"],[10,"","achten","dikkat etmek"],[10,"die","Allergie","alerji"],[10,"","allergisch","alerjik"],[10,"der","Anbau","tarım, yetiştirme"],[10,"","angewöhnen (sich)","alışkanlık edinmek"],[10,"","auseinandersetzen (sich)","ele almak, irdelemek"],[10,"","ausgewogen","dengeli"],[10,"","ausprobieren","denemek"],[10,"","bedenklich","sakıncalı"],[10,"die","Bedingung","koşul"],[10,"","behaupten","iddia etmek"],[10,"die","Berufstätigkeit","çalışma hayatı"],[10,"die","Bevölkerung","nüfus"],[10,"","bewusst","bilinçli"],[10,"","bio (=biologisch)","organik"],[10,"das","Bioprodukt","organik ürün"],[10,"","bloß","sadece"],[10,"der/die","Diabetiker/in","diyabet hastası"],[10,"der","Döner","döner"],[10,"","durchschnittlich","ortalama"],[10,"das","Einkommen","gelir"],[10,"","einseitig","tek yönlü"],[10,"das","Eiweiß","protein"],[10,"","erkennen","tanımak, fark etmek"],[10,"die","Ernährung","beslenme"],[10,"der/die","Esser/in","yiyen kişi"],[10,"das","Fertiggericht","hazır yemek"],[10,"","fett","yağlı"],[10,"","fix","hızlı, çabuk"],[10,"","fleischfrei","etsiz"],[10,"","fleischlos","etsiz"],[10,"der","Freundeskreis","arkadaş çevresi"],[10,"der","Frust","bezginlik"],[10,"","furchtbar","korkunç"],[10,"der","Gang","yemek servisi, kur"],[10,"der/die","Gemüsehändler/in","manav"],[10,"der","Geschmack","tat"],[10,"das","Getreide","tahıl"],[10,"","glutenfrei","glutensiz"],[10,"","grundsätzlich","prensipte"],[10,"der","Hartweizen","durum buğdayı"],[10,"die","Haselnuss","fındık"],[10,"der","Hauptgrund","ana neden"],[10,"die","Hülsenfrucht","baklagil"],[10,"","industriell","endüstriyel"],[10,"die","Institution","kurum"],[10,"","irgendwelche","herhangi bir"],[10,"","irgendwer","herhangi biri"],[10,"das","Kochbuch","yemek kitabı"],[10,"","kulinarisch","mutfak sanatına dair"],[10,"","laktosefrei","laktozsuz"],[10,"die","Laune","ruh hali"],[10,"","leiden","acı çekmek"],[10,"die","Massentierhaltung","endüstriyel hayvancılık"],[10,"der","Milchzucker","laktoz"],[10,"","moralisch","ahlaki"],[10,"der","Nährstoff","besin maddesi"],[10,"das","Nahrungsmittel","gıda"],[10,"","nebenbei","bu arada, yeri gelmişken"],[10,"die","Nuss","kuruyemiş, fındık-ceviz"],[10,"","präsentieren","sunmak"],[10,"","problemlos","sorunsuz"],[10,"der","Quark","lor peyniri"],[10,"","reduzieren","azaltmak"],[10,"die","Studie","araştırma"],[10,"die","Tiefkühlpizza","donmuş pizza"],[10,"","tierisch","hayvansal"],[10,"der","Trend","trend"],[10,"","überzeugen","ikna etmek"],[10,"","vegan","vegan"],[10,"der/die","Veganer/in","vegan kişi"],[10,"","vereinbar","bağdaşabilir"],[10,"","versorgen","beslemek, sağlamak"],[10,"","vertragen","tolere etmek"],[10,"der","Verzehr","tüketim"],[10,"","verzichten","vazgeçmek"],[10,"","vorbeigehen","yanından geçmek"],[10,"der","Wert","değer"],[10,"die","Wurst","sosis"],[10,"der","Zeitmangel","zaman eksikliği"],[10,"der","Zeitungsbericht","gazete haberi"],[10,"","zufällig","tesadüfen"],[10,"","zunehmen","kilo almak"],[10,"der","Zusatzstoff","katkı maddesi"],
+[11,"","abdecken","karşılamak, kapsamak"],[11,"","absichtlich","kasıtlı"],[11,"","anfahren","çarpmak (araçla)"],[11,"","ärztlich","tıbbi"],[11,"","aufkommen","masrafı karşılamak"],[11,"","ausparken","park yerinden çıkmak"],[11,"der","Außenspiegel","yan ayna"],[11,"der/die","Autofahrer/in","sürücü"],[11,"die","Automarke","araba markası"],[11,"das","Autoteil","araba parçası"],[11,"die","Autoversicherung","araç sigortası"],[11,"das","Benzin","benzin"],[11,"","beschädigen","hasar vermek"],[11,"","betrunken","sarhoş"],[11,"der","Blinker","sinyal"],[11,"","bremsen","fren yapmak"],[11,"das","Dach","çatı, tavan"],[11,"der","Diebstahl","hırsızlık"],[11,"das","Dorf","köy"],[11,"","einbrechen","eve hırsızlık için girmek"],[11,"der/die","Einbrecher/in","hırsız"],[11,"der","Einbruch","ev hırsızlığı"],[11,"","einparken","park etmek"],[11,"die","Fahrerseite","sürücü tarafı"],[11,"der/die","Freiwillige","gönüllü"],[11,"","frustriert","hayal kırıklığına uğramış"],[11,"der","Gebrauchtwagen","ikinci el araç"],[11,"die","Haftpflicht","sorumluluk"],[11,"die","Haftpflichtversicherung","zorunlu trafik sigortası"],[11,"der","Hagel","dolu (yağış)"],[11,"der","Hügel","tepe"],[11,"die","Kaskoversicherung","kasko sigortası"],[11,"der","Kilometer","kilometre"],[11,"der","Kofferraum","bagaj (araç)"],[11,"","korrekt","doğru"],[11,"","krachen","çarpmak, gümlemek"],[11,"der","Kratzer","çizik"],[11,"","lenken","direksiyon çevirmek"],[11,"","lohnen (sich)","değmek"],[11,"der","Motor","motor"],[11,"die","Motorhaube","kaput"],[11,"der/die","Motorradfahrer/in","motosikletçi"],[11,"","nachdenken","düşünmek"],[11,"der","Neuwagen","sıfır araç"],[11,"das","Nummernschild","plaka"],[11,"der","Oldtimer","klasik araba"],[11,"","optimistisch","iyimser"],[11,"","parken","park etmek"],[11,"die","Parklücke","park yeri"],[11,"der","Personenschaden","kişisel yaralanma"],[11,"","PS (= Pferdestärke)","beygir gücü"],[11,"","quietschen","gıcırdamak"],[11,"","regulieren","düzenlemek"],[11,"die","Regulierung","düzenleme"],[11,"der","Reifen","lastik"],[11,"das","Rücklicht","arka far"],[11,"die","Rückscheibe","arka cam"],[11,"","rückwärts","geri geri"],[11,"","rutschen","kaymak"],[11,"der","Sachschaden","maddi hasar"],[11,"der","Schadensfall","hasar durumu"],[11,"die","Scheibe","cam"],[11,"der","Scheinwerfer","far"],[11,"der","Schläger","sopa, raket"],[11,"","schwingen","sallamak"],[11,"der","Sinn","anlam"],[11,"der","Sportwagen","spor araba"],[11,"die","Stoßstange","tampon"],[11,"der","Straßenrand","yol kenarı"],[11,"der","Straßenverkehr","trafik"],[11,"der","Sturm","fırtına"],[11,"das/der","Sport Utility Vehicle (SUV)","SUV"],[11,"die","Teilkaskoversicherung","kısmi kasko"],[11,"","überraschen","şaşırtmak"],[11,"die","Überschwemmung","sel"],[11,"","umfallen","devrilmek"],[11,"","umso","o kadar (daha)"],[11,"der","Unfall","kaza"],[11,"die","Unfallgefahr","kaza riski"],[11,"","verletzen","yaralamak"],[11,"","versehentlich","yanlışlıkla"],[11,"","versichern","sigortalamak"],[11,"der/die","Versicherungsberater/in","sigorta danışmanı"],[11,"der","Versicherungsschutz","sigorta güvencesi"],[11,"","verursachen","neden olmak"],[11,"die","Vollkaskoversicherung","tam kasko"],[11,"","vorschreiben","şart koşmak"],[11,"","vorsichtig","dikkatli"],[11,"","wegfahren","arabayla ayrılmak"],[11,"die","Windschutzscheibe","ön cam"],[11,"","zulassen","izin vermek"],[11,"","zusammenstoßen","çarpışmak"],[11,"die","Zusatzversicherung","ek sigorta"]
+];
+
+const LEKTION_NAMES = {
+  1: "Gute Reise!", 2: "Liebe Nachbarn …", 3: "Umweltschutz", 4: "Online einkaufen",
+  5: "Fernsehen & Unterhaltung", 6: "So war das damals …", 7: "Deutschland – zweite Heimat?",
+  8: "Ein neuer Arbeitsplatz", 9: "Büroalltag", 10: "Gesunde Ernährung", 11: "Gut versichert!",
+};
+
+const ART_COLOR = { der: "#2563EB", die: "#E11D48", das: "#059669" };
+function artColor(a) {
+  if (!a) return "#6B7280";
+  const first = a.split("/")[0];
+  return ART_COLOR[first] || "#6B7280";
+}
+
+const STORAGE_KEY = "kartei-progress-v1";
+const BOX_LABELS = ["Fach 1 · Yeni", "Fach 2 · Öğreniyorum", "Fach 3 · Biliyorum"];
+
+function KarteiApp() {
+  const [lektion, setLektion] = useState(0); // 0 = alle
+  const [direction, setDirection] = useState("de-tr");
+  const [boxFilter, setBoxFilter] = useState("due"); // due | all | 0 | 1 | 2
+  const [progress, setProgress] = useState({});
+  const [queue, setQueue] = useState([]);
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [saveState, setSaveState] = useState("ok"); // ok | saving | error
+
+  // load progress
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) setProgress(JSON.parse(raw));
+    } catch (e) { /* yeni kullanıcı - kayıt yok */ }
+    setLoaded(true);
+  }, []);
+
+  const persist = useCallback((next) => {
+    setSaveState("saving");
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setSaveState("ok");
+    } catch (e) { setSaveState("error"); }
+  }, []);
+
+  const pool = useMemo(() => {
+    let list = WORDS.map((w, i) => ({ id: i, lektion: w[0], art: w[1], de: w[2], tr: w[3], box: progress[i] || 0 }));
+    if (lektion > 0) list = list.filter(w => w.lektion === lektion);
+    if (boxFilter === "due") list = list.filter(w => w.box < 2);
+    else if (boxFilter !== "all") list = list.filter(w => w.box === Number(boxFilter));
+    return list;
+  }, [lektion, boxFilter, progress]);
+
+  const shuffle = useCallback(() => {
+    const arr = [...pool];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    setQueue(arr); setIdx(0); setFlipped(false);
+  }, [pool]);
+
+  useEffect(() => { if (loaded) shuffle(); }, [loaded, lektion, boxFilter]); // eslint-disable-line
+
+  const card = queue[idx];
+
+  const answer = useCallback((known) => {
+    if (!card) return;
+    const cur = progress[card.id] || 0;
+    const nextBox = known ? Math.min(cur + 1, 2) : 0;
+    const next = { ...progress, [card.id]: nextBox };
+    setProgress(next);
+    persist(next);
+    setFlipped(false);
+    setIdx(i => i + 1);
+  }, [card, progress, persist]);
+
+  // keyboard
+  useEffect(() => {
+    const h = (e) => {
+      if (e.code === "Space") { e.preventDefault(); setFlipped(f => !f); }
+      if (flipped && e.key === "ArrowRight") answer(true);
+      if (flipped && e.key === "ArrowLeft") answer(false);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [flipped, answer]);
+
+  const stats = useMemo(() => {
+    const scope = WORDS.map((w, i) => ({ lektion: w[0], box: progress[i] || 0 }))
+      .filter(w => lektion === 0 || w.lektion === lektion);
+    return [0, 1, 2].map(b => scope.filter(w => w.box === b).length);
+  }, [progress, lektion]);
+
+  const resetProgress = async () => {
+    const scopeIds = WORDS.map((w, i) => ({ i, l: w[0] })).filter(w => lektion === 0 || w.l === lektion).map(w => w.i);
+    const next = { ...progress };
+    scopeIds.forEach(id => { delete next[id]; });
+    setProgress(next);
+    await persist(next);
+  };
+
+  const front = card ? (direction === "de-tr"
+    ? { label: card.art, word: card.de, lang: "Deutsch" }
+    : { label: "", word: card.tr, lang: "Türkçe" }) : null;
+  const back = card ? (direction === "de-tr"
+    ? { label: "", word: card.tr, lang: "Türkçe" }
+    : { label: card.art, word: card.de, lang: "Deutsch" }) : null;
+
+  const total = stats[0] + stats[1] + stats[2];
+  const pct = total ? Math.round((stats[2] / total) * 100) : 0;
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#EFEAE0", fontFamily: "'Segoe UI', system-ui, sans-serif", color: "#26221B", display: "flex", flexDirection: "column" }}>
+      {/* Header */}
+      <header style={{ background: "#0E6B70", color: "#FFF", padding: "14px 20px", display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
+        <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: "0.02em" }}>Karteikasten</h1>
+        <span style={{ fontSize: 13, opacity: 0.85 }}>Einfach gut! B1.1 + B1.2 · Almanca–Türkçe · {WORDS.length} Wörter</span>
+        <span style={{ marginLeft: "auto", fontSize: 12, opacity: 0.75 }}>
+          {saveState === "saving" ? "kaydediliyor…" : saveState === "error" ? "⚠ kayıt hatası (bu oturumda geçici)" : "ilerleme kayıtlı ✓"}
+        </span>
+      </header>
+
+      {/* Controls */}
+      <div style={{ display: "flex", gap: 10, padding: "14px 20px", flexWrap: "wrap", alignItems: "center" }}>
+        <select value={lektion} onChange={e => setLektion(Number(e.target.value))}
+          style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #C9C1B2", background: "#FFF", fontSize: 14 }}>
+          <option value={0}>Alle Lektionen (1–11)</option>
+          {Object.entries(LEKTION_NAMES).map(([n, name]) => (
+            <option key={n} value={n}>Lektion {n}: {name}</option>
+          ))}
+        </select>
+
+        <select value={boxFilter} onChange={e => setBoxFilter(e.target.value)}
+          style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid #C9C1B2", background: "#FFF", fontSize: 14 }}>
+          <option value="due">Çalışılacaklar (Fach 1+2)</option>
+          <option value="all">Tümü</option>
+          <option value="0">Sadece Fach 1 (yeni)</option>
+          <option value="1">Sadece Fach 2</option>
+          <option value="2">Sadece Fach 3 (bilinen)</option>
+        </select>
+
+        <button onClick={() => setDirection(d => d === "de-tr" ? "tr-de" : "de-tr")}
+          style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #0E6B70", background: "#FFF", color: "#0E6B70", fontSize: 14, cursor: "pointer", fontWeight: 600 }}>
+          {direction === "de-tr" ? "DE → TR" : "TR → DE"}
+        </button>
+
+        <button onClick={shuffle}
+          style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #C9C1B2", background: "#FFF", fontSize: 14, cursor: "pointer" }}>
+          🔀 Karıştır
+        </button>
+
+        <button onClick={resetProgress}
+          style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #C9C1B2", background: "#FFF", fontSize: 13, cursor: "pointer", color: "#8B4513" }}>
+          İlerlemeyi sıfırla
+        </button>
+      </div>
+
+      {/* Card area */}
+      <main style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "10px 16px 24px" }}>
+        {!loaded ? (
+          <p>Yükleniyor…</p>
+        ) : card ? (
+          <>
+            <div style={{ fontSize: 13, color: "#6B6355", marginBottom: 10 }}>
+              Kart {idx + 1} / {queue.length} · Lektion {card.lektion}: {LEKTION_NAMES[card.lektion]} · {BOX_LABELS[card.box]}
+            </div>
+
+            {/* Karteikarte */}
+            <div onClick={() => setFlipped(f => !f)} role="button" tabIndex={0} aria-label="Kartı çevir"
+              style={{ perspective: 1200, cursor: "pointer", width: "min(560px, 94vw)", height: 300 }}>
+              <div style={{
+                position: "relative", width: "100%", height: "100%",
+                transformStyle: "preserve-3d", transition: "transform 0.45s ease",
+                transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+              }}>
+                {[{ side: front, rot: "0deg" }, { side: back, rot: "180deg" }].map(({ side, rot }, i) => (
+                  <div key={i} style={{
+                    position: "absolute", inset: 0, backfaceVisibility: "hidden",
+                    transform: `rotateY(${rot})`,
+                    background: "repeating-linear-gradient(#FFFDF7, #FFFDF7 34px, #DCE6F0 35px)",
+                    border: "1px solid #D8D0C0", borderRadius: 10,
+                    boxShadow: "0 10px 24px rgba(60,50,30,0.18), 0 2px 0 #E7E0D2, 0 4px 0 #DDD5C5",
+                    display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+                    padding: 24, overflow: "hidden",
+                  }}>
+                    <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: "#E96A5C" }} />
+                    <div style={{ fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: "#8A8272", marginBottom: 10 }}>{side.lang}</div>
+                    <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+                      {side.label ? <span style={{ fontSize: 26, fontWeight: 700, color: artColor(side.label) }}>{side.label}</span> : null}
+                      <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: side.word.length > 28 ? 26 : 36, fontWeight: 600, textAlign: "center" }}>{side.word}</span>
+                    </div>
+                    <div style={{ position: "absolute", bottom: 12, fontSize: 12, color: "#A39A87" }}>
+                      {flipped === (i === 1) ? "" : "çevirmek için dokun (Space)"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Answer buttons */}
+            <div style={{ display: "flex", gap: 14, marginTop: 22, opacity: flipped ? 1 : 0.35, transition: "opacity 0.2s" }}>
+              <button disabled={!flipped} onClick={() => answer(false)}
+                style={{ padding: "12px 26px", borderRadius: 10, border: "none", background: "#C24E42", color: "#FFF", fontSize: 16, fontWeight: 700, cursor: flipped ? "pointer" : "default", boxShadow: "0 3px 0 #96382E" }}>
+                ✗ Tekrar (←)
+              </button>
+              <button disabled={!flipped} onClick={() => answer(true)}
+                style={{ padding: "12px 26px", borderRadius: 10, border: "none", background: "#2F8F5B", color: "#FFF", fontSize: 16, fontWeight: 700, cursor: flipped ? "pointer" : "default", boxShadow: "0 3px 0 #206B42" }}>
+                ✓ Bildim (→)
+              </button>
+            </div>
+          </>
+        ) : (
+          <div style={{ textAlign: "center", maxWidth: 420 }}>
+            <div style={{ fontSize: 44, marginBottom: 8 }}>🎉</div>
+            <h2 style={{ margin: "0 0 8px" }}>Bu destede çalışılacak kart kalmadı!</h2>
+            <p style={{ color: "#6B6355", fontSize: 15 }}>
+              Filtreyi değiştir, başka bir Lektion seç veya "Tümü" görünümüyle bilinen kartları da tekrar et.
+            </p>
+            <button onClick={shuffle} style={{ marginTop: 10, padding: "10px 20px", borderRadius: 8, border: "1px solid #0E6B70", background: "#0E6B70", color: "#FFF", fontSize: 15, cursor: "pointer" }}>
+              Yeniden başlat
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* Leitner box footer */}
+      <footer style={{ padding: "14px 20px 20px", borderTop: "1px solid #DDD5C5", background: "#E8E2D5" }}>
+        <div style={{ display: "flex", gap: 10, maxWidth: 720, margin: "0 auto", alignItems: "flex-end" }}>
+          {[0, 1, 2].map(b => (
+            <div key={b} style={{ flex: 1, textAlign: "center" }}>
+              <div style={{
+                border: "2px solid #B8AE9B", borderBottom: "6px solid #B8AE9B", borderRadius: "6px 6px 3px 3px",
+                background: b === 2 ? "#DFF0E4" : b === 1 ? "#FDF3DC" : "#FBE4E0",
+                padding: "10px 4px", fontSize: 22, fontWeight: 800,
+                color: b === 2 ? "#206B42" : b === 1 ? "#8A6A14" : "#96382E",
+              }}>{stats[b]}</div>
+              <div style={{ fontSize: 11.5, marginTop: 5, color: "#5F594C" }}>{BOX_LABELS[b]}</div>
+            </div>
+          ))}
+          <div style={{ flex: 1.2, textAlign: "center" }}>
+            <div style={{ fontSize: 30, fontWeight: 800, color: "#0E6B70" }}>{pct}%</div>
+            <div style={{ fontSize: 11.5, color: "#5F594C" }}>öğrenildi{lektion ? ` (Lektion ${lektion})` : " (tümü)"}</div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<KarteiApp />);
+</script>
+</body>
+</html>
